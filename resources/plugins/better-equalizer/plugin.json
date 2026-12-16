@@ -1,0 +1,534 @@
+{
+  "id": "better-equalizer",
+  "name": "Better Equalizer",
+  "version": "1.0.0",
+  "author": "thekaasking",
+  "description": "Six-band equaliser with four presets of your own. Turn the built-in Equaliser off while using this one, or both shape the sound. See https://github.com/thekaasking/BetterEqualizer/ for source.",
+  "main": "index.js",
+  "permissions": [
+    "audio"
+  ],
+  "settings": [
+    {
+      "key": "active",
+      "kind": "choice",
+      "label": "Playing",
+      "help": "Which of your presets you hear.",
+      "default": "1",
+      "options": [
+        {
+          "value": "1",
+          "label": "Preset 1"
+        },
+        {
+          "value": "2",
+          "label": "Preset 2"
+        },
+        {
+          "value": "3",
+          "label": "Preset 3"
+        },
+        {
+          "value": "4",
+          "label": "Preset 4"
+        }
+      ]
+    },
+    {
+      "key": "name1",
+      "kind": "string",
+      "label": "Preset 1 name",
+      "help": "",
+      "default": ""
+    },
+    {
+      "key": "curve1",
+      "kind": "equaliser",
+      "label": "Preset 1 curve",
+      "help": "Start from a built-in preset if you like, then drag the points. Your curve is saved as you go.",
+      "bands": [
+        60,
+        150,
+        400,
+        1000,
+        2400,
+        15000
+      ],
+      "range": 12,
+      "default": "0,0,0,0,0,0",
+      "presets": [
+        {
+          "name": "Flat",
+          "gains": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Bass boost",
+          "gains": [
+            6,
+            4,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Bass cut",
+          "gains": [
+            -6,
+            -4,
+            -1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Treble boost",
+          "gains": [
+            0,
+            0,
+            0,
+            1,
+            4,
+            6
+          ]
+        },
+        {
+          "name": "Treble cut",
+          "gains": [
+            0,
+            0,
+            0,
+            -1,
+            -4,
+            -6
+          ]
+        },
+        {
+          "name": "Vocal",
+          "gains": [
+            -3,
+            -1,
+            2,
+            4,
+            3,
+            0
+          ]
+        },
+        {
+          "name": "Loudness",
+          "gains": [
+            5,
+            3,
+            0,
+            -1,
+            2,
+            5
+          ]
+        },
+        {
+          "name": "Small speakers",
+          "gains": [
+            -6,
+            4,
+            3,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "Late night",
+          "gains": [
+            -4,
+            -2,
+            0,
+            2,
+            1,
+            -2
+          ]
+        }
+      ]
+    },
+    {
+      "key": "name2",
+      "kind": "string",
+      "label": "Preset 2 name",
+      "help": "",
+      "default": ""
+    },
+    {
+      "key": "curve2",
+      "kind": "equaliser",
+      "label": "Preset 2 curve",
+      "help": "",
+      "bands": [
+        60,
+        150,
+        400,
+        1000,
+        2400,
+        15000
+      ],
+      "range": 12,
+      "default": "0,0,0,0,0,0",
+      "presets": [
+        {
+          "name": "Flat",
+          "gains": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Bass boost",
+          "gains": [
+            6,
+            4,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Bass cut",
+          "gains": [
+            -6,
+            -4,
+            -1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Treble boost",
+          "gains": [
+            0,
+            0,
+            0,
+            1,
+            4,
+            6
+          ]
+        },
+        {
+          "name": "Treble cut",
+          "gains": [
+            0,
+            0,
+            0,
+            -1,
+            -4,
+            -6
+          ]
+        },
+        {
+          "name": "Vocal",
+          "gains": [
+            -3,
+            -1,
+            2,
+            4,
+            3,
+            0
+          ]
+        },
+        {
+          "name": "Loudness",
+          "gains": [
+            5,
+            3,
+            0,
+            -1,
+            2,
+            5
+          ]
+        },
+        {
+          "name": "Small speakers",
+          "gains": [
+            -6,
+            4,
+            3,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "Late night",
+          "gains": [
+            -4,
+            -2,
+            0,
+            2,
+            1,
+            -2
+          ]
+        }
+      ]
+    },
+    {
+      "key": "name3",
+      "kind": "string",
+      "label": "Preset 3 name",
+      "help": "",
+      "default": ""
+    },
+    {
+      "key": "curve3",
+      "kind": "equaliser",
+      "label": "Preset 3 curve",
+      "help": "",
+      "bands": [
+        60,
+        150,
+        400,
+        1000,
+        2400,
+        15000
+      ],
+      "range": 12,
+      "default": "0,0,0,0,0,0",
+      "presets": [
+        {
+          "name": "Flat",
+          "gains": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Bass boost",
+          "gains": [
+            6,
+            4,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Bass cut",
+          "gains": [
+            -6,
+            -4,
+            -1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Treble boost",
+          "gains": [
+            0,
+            0,
+            0,
+            1,
+            4,
+            6
+          ]
+        },
+        {
+          "name": "Treble cut",
+          "gains": [
+            0,
+            0,
+            0,
+            -1,
+            -4,
+            -6
+          ]
+        },
+        {
+          "name": "Vocal",
+          "gains": [
+            -3,
+            -1,
+            2,
+            4,
+            3,
+            0
+          ]
+        },
+        {
+          "name": "Loudness",
+          "gains": [
+            5,
+            3,
+            0,
+            -1,
+            2,
+            5
+          ]
+        },
+        {
+          "name": "Small speakers",
+          "gains": [
+            -6,
+            4,
+            3,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "Late night",
+          "gains": [
+            -4,
+            -2,
+            0,
+            2,
+            1,
+            -2
+          ]
+        }
+      ]
+    },
+    {
+      "key": "name4",
+      "kind": "string",
+      "label": "Preset 4 name",
+      "help": "",
+      "default": ""
+    },
+    {
+      "key": "curve4",
+      "kind": "equaliser",
+      "label": "Preset 4 curve",
+      "help": "",
+      "bands": [
+        60,
+        150,
+        400,
+        1000,
+        2400,
+        15000
+      ],
+      "range": 12,
+      "default": "0,0,0,0,0,0",
+      "presets": [
+        {
+          "name": "Flat",
+          "gains": [
+            0,
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Bass boost",
+          "gains": [
+            6,
+            4,
+            1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Bass cut",
+          "gains": [
+            -6,
+            -4,
+            -1,
+            0,
+            0,
+            0
+          ]
+        },
+        {
+          "name": "Treble boost",
+          "gains": [
+            0,
+            0,
+            0,
+            1,
+            4,
+            6
+          ]
+        },
+        {
+          "name": "Treble cut",
+          "gains": [
+            0,
+            0,
+            0,
+            -1,
+            -4,
+            -6
+          ]
+        },
+        {
+          "name": "Vocal",
+          "gains": [
+            -3,
+            -1,
+            2,
+            4,
+            3,
+            0
+          ]
+        },
+        {
+          "name": "Loudness",
+          "gains": [
+            5,
+            3,
+            0,
+            -1,
+            2,
+            5
+          ]
+        },
+        {
+          "name": "Small speakers",
+          "gains": [
+            -6,
+            4,
+            3,
+            1,
+            2,
+            3
+          ]
+        },
+        {
+          "name": "Late night",
+          "gains": [
+            -4,
+            -2,
+            0,
+            2,
+            1,
+            -2
+          ]
+        }
+      ]
+    }
+  ]
+}
