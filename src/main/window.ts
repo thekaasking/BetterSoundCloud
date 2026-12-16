@@ -241,6 +241,12 @@ export type Shell = {
   picture: string
   pictureKey: string | null
   pictureGeneration: number
+  /** The list search box, while open (main/list-search.ts). */
+  find: WebContentsView | null
+  /** The sheet that hides what plugins filter and the search does not match, like the cover's. */
+  filterCss: string
+  filterKey: string | null
+  filterGeneration: number
   /** Re-runs the view layout. Assigned in `createShell`; call it after changing a mode. */
   layout: () => void
 }
@@ -287,6 +293,9 @@ const PLAY_CONTROLS_HEIGHT = 48
  * room at its end (in CSS pixels, divided by the zoom).
  */
 export const VISUAL_STRIP_HEIGHT = 40
+/** The list search box. */
+const FIND_WIDTH = 320
+const FIND_HEIGHT = 68
 /** The player-bar buttons: two of them, lyrics and the showcase. */
 const PLAYER_BUTTONS_WIDTH = 92
 /** A third, the Visualizer's view of its own, while it can be opened: a 30px button and its gap. */
@@ -403,6 +412,10 @@ export function createShell(identity: Identity): Shell {
     headerHiddenGeneration: 0,
     autoHideTimer: null,
     windowFocused: window.isFocused(),
+    find: null,
+    filterCss: '',
+    filterKey: null,
+    filterGeneration: 0,
     picture: '',
     pictureKey: null,
     pictureGeneration: 0,
@@ -531,6 +544,17 @@ export function createShell(identity: Identity): Shell {
         const state = visible ? 'shown' : shell.visualStripAside ? 'aside' : 'hidden'
         console.log(`[visualizer] strip ${state} at ${JSON.stringify(bounds)}`)
       }
+    }
+    // The list search box, at the top right of the page, beside the lyrics pane while open.
+    if (shell.find) {
+      shell.find.setVisible(!pageHidden && !ourPageOpen)
+      const beside = shell.lyrics ? lyricsPaneWidth(width) : 0
+      shell.find.setBounds({
+        x: width - beside - FIND_WIDTH - 16,
+        y: strip + Math.round(SC_HEADER_HEIGHT * content.webContents.getZoomFactor()) + 8,
+        width: FIND_WIDTH,
+        height: FIND_HEIGHT
+      })
     }
     // The lyrics pane sits on SoundCloud's page, so it goes with the page too.
     if (shell.lyrics) {
@@ -936,7 +960,8 @@ export function sendFrameCss(shell: Shell): void {
     theme: selected ? contentCssOf(selected.sections) : '',
     glass: seeThrough(shell) ? glassFrameCss() : ''
   })
-  webContents.send(CH.frameCss, css)
+  // The filter's rules too: a page drawn in that frame has its rows there.
+  webContents.send(CH.frameCss, `${css}\n${shell.filterCss}`)
 }
 
 /**
@@ -960,6 +985,30 @@ async function applyCover(shell: Shell): Promise<void> {
     return
   }
   shell.coverKey = key
+  if (previous) await webContents.removeInsertedCSS(previous).catch(() => undefined)
+}
+
+/** The page's hidden rows changed (main/list-search.ts). '' removes the sheet. */
+export async function setContentFilterCss(shell: Shell, css: string): Promise<void> {
+  if (css === shell.filterCss) return
+  shell.filterCss = css
+  await applyFilter(shell)
+  sendFrameCss(shell)
+}
+
+async function applyFilter(shell: Shell): Promise<void> {
+  const { webContents } = shell.content
+  const generation = ++shell.filterGeneration
+  if (webContents.isDestroyed()) return
+  const previous = shell.filterKey
+  const key = shell.filterCss
+    ? await webContents.insertCSS(shell.filterCss).catch(() => null)
+    : null
+  if (generation !== shell.filterGeneration) {
+    if (key) void webContents.removeInsertedCSS(key).catch(() => undefined)
+    return
+  }
+  shell.filterKey = key
   if (previous) await webContents.removeInsertedCSS(previous).catch(() => undefined)
 }
 
@@ -1735,6 +1784,66 @@ function fitLyricsPane(shell: Shell, strip: number): void {
 }
 
 /*
+ * ── The list search box ────────────────────────────────────────────────────────────────────
+ *
+ * A small view over the top right of a playlist or likes page (main/list-search.ts). What it
+ * searches is SoundCloud's own list, filtered by CSS, so it holds nothing but the query.
+ */
+
+/** Make the box, or focus it if it is there. */
+export function openFind(shell: Shell): void {
+  if (shell.find) {
+    shell.find.webContents.focus()
+    return
+  }
+  const view = new WebContentsView({
+    webPreferences: {
+      preload: join(import.meta.dirname, '../preload/chrome.cjs'),
+      nodeIntegration: false,
+      contextIsolation: true,
+      sandbox: true,
+      webSecurity: true,
+      devTools: isDev
+    }
+  })
+  hardenSession(view.webContents.session, shell.identity)
+  routeNewWindowsToBrowser(view.webContents)
+  view.setBackgroundColor('#00000000')
+
+  shell.find = view
+  const views = shell.window.contentView
+  views.addChildView(view)
+  // Under what floats over everything.
+  for (const above of [
+    shell.status,
+    shell.onboarding,
+    shell.settings,
+    shell.contextMenu,
+    shell.showcase
+  ]) {
+    if (above) views.addChildView(above)
+  }
+  themeChromeView(view, 'menu')
+  shell.layout()
+
+  if (isDev) enableDevToolsShortcut(view)
+  void view.webContents.loadURL(rendererUrl('find'))
+  view.webContents.once('did-finish-load', () => {
+    if (!view.webContents.isDestroyed()) view.webContents.focus()
+  })
+}
+
+export function closeFind(shell: Shell): void {
+  const view = shell.find
+  if (!view) return
+  const hadFocus = !view.webContents.isDestroyed() && view.webContents.isFocused()
+  shell.find = null
+  shell.window.contentView.removeChildView(view)
+  view.webContents.close()
+  if (hadFocus && !shell.content.webContents.isDestroyed()) shell.content.webContents.focus()
+}
+
+/*
  * ── The full-screen showcase ───────────────────────────────────────────────────────────────
  *
  * The playing track as a record sleeve: its artwork, title, progress and the line being sung,
@@ -1897,6 +2006,7 @@ function wireStateEvents(shell: Shell): void {
     void applyContentCss(shell, shell.fullWidthLayout, shell.theme)
     void applyCover(shell)
     void applyPicture(shell)
+    void applyFilter(shell)
     void applyHeaderHidden(shell)
   })
 
@@ -1972,6 +2082,7 @@ export function rendererUrl(
     | 'context-menu'
     | 'status'
     | 'lyrics'
+    | 'find'
     | 'showcase'
     | 'visual-strip'
     | 'visual-view'

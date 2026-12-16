@@ -1,3 +1,13 @@
+import { readListReport } from '@shared/page-filter'
+import {
+  attachListSearch,
+  endSearch,
+  findOnPage,
+  getFindState,
+  onListReport,
+  setFindQuery,
+  startListSearch
+} from './list-search'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { app, components, dialog, ipcMain, nativeTheme } from 'electron'
@@ -508,6 +518,7 @@ if (!app.requestSingleInstanceLock()) {
       // The audio engine first, so a plugin that shapes the sound has something to ask. Safe
       // mode never runs it: troubleshooting starts from SoundCloud's own sound.
       startAudioEngine({ safeMode: SAFE_MODE })
+      startListSearch({ shell: () => shell, safeMode: SAFE_MODE })
       startPlugins()
       app.on('activate', showMainWindow)
       app.on('second-instance', showMainWindow)
@@ -605,13 +616,15 @@ function showMainWindow(): void {
         next.contextMenu,
         next.status,
         next.lyrics,
-        next.showcase
+        next.showcase,
+        next.find
       ]) {
         if (view && !view.webContents.isDestroyed()) view.webContents.close()
       }
     })
     attachContextMenu(next)
     attachPageStatus(next)
+    attachListSearch(next)
     applyLiveSettings()
     // The first-run welcome, over everything below our bar while SoundCloud (and on a first
     // launch, Widevine) gets ready behind it. Left unfinished, it comes back with the window.
@@ -990,6 +1003,20 @@ function registerIpc(): void {
   const fromVisualBackdrop = (
     event: Electron.IpcMainEvent | Electron.IpcMainInvokeEvent
   ): boolean => shell !== null && event.sender === shell.visualBackdrop?.webContents
+  // The list search box, and the page's answers while a list loads for it.
+  const fromFind = (event: Electron.IpcMainEvent | Electron.IpcMainInvokeEvent): boolean =>
+    shell !== null && event.sender === shell.find?.webContents
+  ipcMain.on(CH.findClose, (e) => {
+    if (fromFind(e)) endSearch()
+  })
+  ipcMain.on(CH.findQuery, (e, query: unknown) => {
+    if (fromFind(e) && typeof query === 'string') setFindQuery(query)
+  })
+  ipcMain.handle(CH.findStateGet, (e) => (fromFind(e) ? getFindState() : null))
+  ipcMain.on(CH.listReport, (e, raw: unknown) => {
+    const report = readListReport(raw)
+    if (report && fromSoundCloudPage(e)) onListReport(report)
+  })
   ipcMain.on(CH.lyricsToggle, (e) => {
     if (shell && (fromChrome(e) || e.sender === shell.player?.webContents)) toggleLyrics(shell)
   })
@@ -1584,8 +1611,16 @@ function shortcutActions(): Partial<Record<SettingKey, ShortcutAction>> {
         return false
       toggleSettings(shell)
       return true
-    }
-    // Search settings is Settings' own: it hears its key itself.
+    },
+    // Settings hears the search key itself, to search its own rows. Anywhere else it searches
+    // the list on SoundCloud's page, while a plugin offers that (main/list-search.ts).
+    'shortcuts.searchSettings': (from) =>
+      shell !== null &&
+      from !== null &&
+      [shell.header, shell.content, shell.player, shell.find].some(
+        (view) => view?.webContents === from
+      ) &&
+      findOnPage()
   }
 }
 

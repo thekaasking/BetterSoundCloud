@@ -83,6 +83,7 @@ export default defineConfig({
           'context-menu': resolve('src/renderer/context-menu/index.html'),
           status: resolve('src/renderer/status/index.html'),
           lyrics: resolve('src/renderer/lyrics/index.html'),
+          find: resolve('src/renderer/find/index.html'),
           showcase: resolve('src/renderer/showcase/index.html'),
           'visual-strip': resolve('src/renderer/visual-strip/index.html'),
           'visual-view': resolve('src/renderer/visual-view/index.html'),

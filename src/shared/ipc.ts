@@ -13,6 +13,7 @@ import type { PageStatus, PageStatusAction } from './page-status'
 import type { PresenceStatus } from './presence'
 import type { PluginView } from './plugins'
 import type { LyricsState } from './lyrics'
+import type { FindState } from './page-filter'
 import type { UpdateAction, UpdateStatus } from './updates'
 import type { AudioConfig, AudioReport } from './audio'
 import type { VisualFrame, VisualizerConfig, VisualLook, VisualViewState } from './visualizer'
@@ -128,6 +129,13 @@ export const CH = {
   pluginAction: 'plugins:action',
   pluginsOpenFolder: 'plugins:open-folder',
 
+  // The list search box (page-filter.ts) and the page's answers while a list loads.
+  findClose: 'find:close',
+  findQuery: 'find:query',
+  findState: 'find:state',
+  findStateGet: 'find:state-get',
+  listProbe: 'content:list-probe',
+  listReport: 'content:list-report',
   // The lyrics pane. Toggled from the player-bar button (and the right-click menu, in main);
   // main pushes what to show, the pane closes itself, retries and nudges the timing.
   lyricsToggle: 'lyrics:toggle',
@@ -400,6 +408,14 @@ export type ChromeApi = {
   /** One of the buttons a plugin put on its row. */
   pluginAction(id: string, actionId: string): void
   openPluginsFolder(): void
+
+  /** The list search box closing itself: its close button, or Escape. */
+  closeFind(): void
+  /** What was typed in the list search box, on every keystroke. */
+  setFindQuery(query: string): void
+  getFindState(): Promise<FindState>
+  /** How the search stands: as a list loads and after every change. */
+  onFindState(cb: (state: FindState) => void): () => void
 
   /** Open the lyrics pane, or close it if it is open. From the player-bar button. */
   toggleLyrics(): void

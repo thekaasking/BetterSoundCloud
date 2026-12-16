@@ -605,10 +605,10 @@ export const SETTINGS = {
   'shortcuts.searchSettings': {
     kind: 'keys',
     default: 'CommandOrControl+F',
-    label: 'Search settings',
+    label: 'Search',
     section: 'shortcuts',
     group: 'Settings',
-    help: 'Finds a setting by its name or what it does. Works while Settings is open.'
+    help: 'Searches Settings, or a playlist or likes while a plugin adds that.'
   },
 
   // On by default, unlike the filter-list blocker below. This one is a single request to a

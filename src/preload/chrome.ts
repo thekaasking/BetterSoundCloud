@@ -24,6 +24,7 @@ import type { PageStatus, PageStatusAction } from '@shared/page-status'
 import type { PresenceStatus } from '@shared/presence'
 import type { PluginView } from '@shared/plugins'
 import type { LyricsState } from '@shared/lyrics'
+import type { FindState } from '@shared/page-filter'
 import type { UpdateAction, UpdateStatus } from '@shared/updates'
 import type { AudioConfig, AudioReport } from '@shared/audio'
 import type {
@@ -138,6 +139,10 @@ const api: ChromeApi = {
     ipcRenderer.send(CH.pluginAction, id, actionId),
   openPluginsFolder: () => ipcRenderer.send(CH.pluginsOpenFolder),
 
+  closeFind: () => ipcRenderer.send(CH.findClose),
+  setFindQuery: (query: string) => ipcRenderer.send(CH.findQuery, query),
+  getFindState: () => ipcRenderer.invoke(CH.findStateGet) as Promise<FindState>,
+  onFindState: (cb: (state: FindState) => void) => subscribe(CH.findState, cb),
   toggleLyrics: () => ipcRenderer.send(CH.lyricsToggle),
   closeLyrics: () => ipcRenderer.send(CH.lyricsClose),
   getLyrics: () => ipcRenderer.invoke(CH.lyricsGet) as Promise<LyricsState>,

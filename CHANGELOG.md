@@ -4,6 +4,9 @@ Each version's entry is also its release notes on GitHub.
 
 ## Next (not released yet)
 
+- **Plugins can filter your feed and search inside playlists and likes**, with the new
+  `pageFilter` permission: hide reposts, playlists, artists or title words, and press Ctrl+F on
+  a playlist to show only the tracks that match. By @thekaasking.
 - **Play, pause, skip and change the volume in the full-screen showcase**: buttons at the bottom
   that show when you move the pointer, or Space, ← / →, − / + and M. The volume is
   BetterSoundCloud's own, as with the volume shortcuts. By @Jeter361 in

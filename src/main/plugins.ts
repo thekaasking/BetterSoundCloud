@@ -19,6 +19,7 @@ import type {
   PluginView
 } from '@shared/plugins'
 import type { PluginAction, PluginStatus } from '@shared/plugin-api'
+import { readPageFilter } from '@shared/page-filter'
 import { readAudioFilters, readAudioPitch } from '@shared/audio'
 import { readVisualizerConfig } from '@shared/visualizer'
 import { getNowPlaying, onNowPlayingChange } from './now-playing'
@@ -30,6 +31,7 @@ import {
   setAudioPitch
 } from './audio'
 import { clearVisualizer, milkdropPossible, reducedMotion, setVisualizer } from './visualizer'
+import { clearPageFilter, setPageFilter } from './page-filter'
 import { deleteSecret, getSecret, setSecret } from './secrets'
 import { openInBrowser } from './session'
 import { readRecord, writeJson } from './json-file'
@@ -306,6 +308,7 @@ function stop(id: string): void {
   // Whatever it was doing to the sound ends with it, whether or not it says goodbye.
   clearAudio(id)
   clearVisualizer(id)
+  clearPageFilter(id)
   const runtime = runtimes.get(id)
   if (!runtime) return
   if (runtime.startTimer) clearTimeout(runtime.startTimer)
@@ -442,6 +445,16 @@ async function answer(
     case 'audio.clear':
       clearAudio(id)
       return null
+    case 'pageFilter.set': {
+      const filter = readPageFilter(args[0])
+      if (!filter) {
+        throw new Error(
+          'bsc.pageFilter.set takes null, or { reposts, playlists, artists, words, find }'
+        )
+      }
+      setPageFilter(id, filter)
+      return null
+    }
     case 'audio.visualize': {
       const config = readVisualizerConfig(args[0])
       if (!config) {
@@ -460,6 +473,7 @@ function exited(plugin: Found, runtime: Runtime, code: number): void {
   // A crashed or failed plugin leaves the sound as SoundCloud plays it, and draws nothing.
   clearAudio(plugin.manifest?.id ?? plugin.folder)
   clearVisualizer(plugin.manifest?.id ?? plugin.folder)
+  clearPageFilter(plugin.manifest?.id ?? plugin.folder)
   if (runtime.startTimer) clearTimeout(runtime.startTimer)
   if (runtime.stopping) return
 

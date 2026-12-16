@@ -32,6 +32,11 @@ export type Permission =
    */
   | { kind: 'audio' }
   /**
+   * Hiding items on SoundCloud's pages and searching its lists, through CSS the app writes
+   * (shared/page-filter.ts). The plugin sends what to hide, never a selector or code.
+   */
+  | { kind: 'pageFilter' }
+  /**
    * Running code inside SoundCloud's page. Not available yet: in-page code is frozen until a
    * clean sign-in baseline is recorded (docs/TODO.md, Milestone 1). A plugin asking for it is
    * shown, honestly, as one that cannot be turned on.
@@ -43,7 +48,13 @@ const HOSTNAME =
   /^(?=.{1,253}$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/
 
 export function parsePermission(raw: string): Permission | null {
-  if (raw === 'nowPlaying' || raw === 'secrets' || raw === 'audio' || raw === 'page') {
+  if (
+    raw === 'nowPlaying' ||
+    raw === 'secrets' ||
+    raw === 'audio' ||
+    raw === 'pageFilter' ||
+    raw === 'page'
+  ) {
     return { kind: raw }
   }
   const match = /^(network|browser):(.+)$/.exec(raw)
@@ -71,6 +82,8 @@ export function describePermission(permission: Permission): string {
       return `Open ${permission.host} in your browser`
     case 'audio':
       return 'Change how SoundCloud sounds'
+    case 'pageFilter':
+      return 'Hide things on SoundCloud’s pages, and search its lists'
     case 'page':
       return 'Run code inside SoundCloud’s page — not available to plugins yet'
   }
@@ -438,7 +451,8 @@ export const PLUGIN_CALLS = [
   'audio.set',
   'audio.setPitch',
   'audio.clear',
-  'audio.visualize'
+  'audio.visualize',
+  'pageFilter.set'
 ] as const
 export type PluginCall = (typeof PLUGIN_CALLS)[number]
 
@@ -530,6 +544,8 @@ export function callAllowed(method: PluginCall, args: unknown[], granted: string
     case 'audio.clear':
     case 'audio.visualize':
       return granted.includes('audio')
+    case 'pageFilter.set':
+      return granted.includes('pageFilter')
   }
 }
 

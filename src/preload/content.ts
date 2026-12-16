@@ -34,7 +34,7 @@ import { detectPageTheme } from '@shared/page-theme'
 import { isStyledFrameUrl } from '@shared/frames'
 import type { PageTheme } from '@shared/page-theme'
 import type { PlayerReading } from '@shared/now-playing'
-import { PLAYER_BAR } from './soundcloud-selectors'
+import { LISTS, PLAYER_BAR } from './soundcloud-selectors'
 
 /*
  * The channels this preload sends on, written out rather than imported from `@shared/ipc`.
@@ -52,6 +52,8 @@ const PAGE_THEME_CHANNEL = 'page:theme'
 const TRACK_UPDATE_CHANNEL = 'content:track-update'
 const FRAME_READY_CHANNEL = 'content:frame-ready'
 const FRAME_CSS_CHANNEL = 'content:frame-css'
+const LIST_PROBE_CHANNEL = 'content:list-probe'
+const LIST_REPORT_CHANNEL = 'content:list-report'
 
 type Disposer = () => void
 
@@ -231,10 +233,40 @@ function readPlayer(bar: Element): PlayerReading {
   }
 }
 
+/**
+ * Answer main while it loads all of a long list for a search: scroll where it says, and count the
+ * rows. Nothing runs by itself: each answer is to one message from main, which asks only after
+ * the listener searched. Scrolling is the one thing done to the page; nothing in it is written.
+ */
+function answerListProbes(): void {
+  let home = 0
+  ipcRenderer.on(LIST_PROBE_CHANNEL, (_event, step: unknown) => {
+    try {
+      if (step === 'start') home = window.scrollY
+      if (step === 'start' || step === 'top') window.scrollTo(0, 0)
+      if (step === 'bottom') window.scrollTo(0, document.body.scrollHeight)
+      if (step === 'end') window.scrollTo(0, home)
+      const playlist = document.querySelectorAll(LISTS.playlistRow)
+      const rows = playlist.length ? playlist : document.querySelectorAll(LISTS.likesRow)
+      let shown = 0
+      for (const row of rows) if ((row as HTMLElement).offsetParent !== null) shown += 1
+      ipcRenderer.send(LIST_REPORT_CHANNEL, {
+        step,
+        rows: rows.length,
+        shown,
+        total: document.querySelector(LISTS.playlistTotal)?.textContent ?? ''
+      })
+    } catch {
+      /* ignore */
+    }
+  })
+}
+
 function start(): void {
   const themeAgain = watchPageTheme()
   const playerAgain = watchPlayer()
   const frameAgain = watchStyledFrame()
+  answerListProbes()
 
   // Back from the back/forward cache. Main forgets what was playing whenever the page is
   // left, and each watcher only speaks on a change, so both say their current state once

@@ -96,14 +96,15 @@ Pitch plugin (`resources/plugins/pitch/`) hands to `bsc.audio.setPitch`.
 
 ## 3. Permissions
 
-| Permission       | Shown as                                 | Lets the plugin                                   |
-| ---------------- | ---------------------------------------- | ------------------------------------------------- |
-| `nowPlaying`     | See what you’re playing                  | `bsc.nowPlaying.get()` and `.onChange()`          |
-| `network:<host>` | Connect to `<host>`                      | `bsc.fetch` to `https://<host>/…`, that host only |
-| `browser:<host>` | Open `<host>` in your browser            | `bsc.openInBrowser` for `https://<host>/…`        |
-| `secrets`        | Keep secrets on this computer, encrypted | `bsc.secrets`                                     |
-| `audio`          | Change how SoundCloud sounds             | `bsc.audio`                                       |
-| `page`           | Run code inside SoundCloud’s page        | **Nothing yet** — see below                       |
+| Permission       | Shown as                                                | Lets the plugin                                   |
+| ---------------- | ------------------------------------------------------- | ------------------------------------------------- |
+| `nowPlaying`     | See what you’re playing                                 | `bsc.nowPlaying.get()` and `.onChange()`          |
+| `network:<host>` | Connect to `<host>`                                     | `bsc.fetch` to `https://<host>/…`, that host only |
+| `browser:<host>` | Open `<host>` in your browser                           | `bsc.openInBrowser` for `https://<host>/…`        |
+| `secrets`        | Keep secrets on this computer, encrypted                | `bsc.secrets`                                     |
+| `audio`          | Change how SoundCloud sounds                            | `bsc.audio`                                       |
+| `pageFilter`     | Hide things on SoundCloud’s pages, and search its lists | `bsc.pageFilter`                                  |
+| `page`           | Run code inside SoundCloud’s page                       | **Nothing yet** — see below                       |
 
 Hosts are exact: `network:api.example.com` does not cover `www.example.com`. No wildcards.
 
@@ -123,6 +124,13 @@ plugin stops — turned off, crashed, updated — its filters and shift go with 
 changed: SoundCloud's player is out of reach from outside its page.
 If the engine cannot work, it steps aside and SoundCloud plays as normal; your plugin hears why
 through `bsc.audio.onStatus`. Safe mode never starts it.
+
+**`pageFilter` hides, and never runs anything in the page.** A plugin says what to hide; the app
+writes the CSS. `reposts`, `playlists`, `artists` (profile links or names, the part after
+`soundcloud.com/`) and `words` (matched in titles) apply to the feed. `find` gives playlists and
+likes a search box, opened with the Search shortcut (Ctrl+F). The first search of a long list
+loads all of it: the app scrolls the page to its end until no more rows arrive, then back. Safe
+mode applies no rules. A plugin's rules go when it stops.
 
 `bsc.audio.visualize` is the other half of `audio`: the app draws what is heard, in the look you
 name for each place, while that place is on screen: `showcase`, the full-screen view, and
@@ -199,6 +207,7 @@ The full, typed contract is `src/shared/plugin-api.ts`.
 | `bsc.fetch(url, { method, headers, body })` | `network:<host>` | An https request through the app's network stack (proxies apply). Resolves to `{ status, ok, text(), json() }`                                                                                                                                                     |
 | `bsc.openInBrowser(url)`                    | `browser:<host>` | Opens an https page in the user's browser                                                                                                                                                                                                                          |
 | `bsc.hash.md5(text)`, `.sha256(text)`       |                  | Hex digests, for APIs that sign requests                                                                                                                                                                                                                           |
+| `bsc.pageFilter.set(filter)`                | `pageFilter`     | Replace what you hide: `{ reposts, playlists, artists, words, find }`, or `null`                                                                                                                                                                                   |
 | `bsc.audio.set(filters)`                    | `audio`          | Replace your filters: up to 16 of `{ type: 'lowshelf' \| 'peaking' \| 'highshelf', frequency, gain, q }` (Hz, dB). Empty or flat asks for nothing                                                                                                                  |
 | `bsc.audio.setPitch(semitones)`             | `audio`          | Move everything up or down by this many semitones at the same speed: −12 to 12, fractions allowed. 0 asks for nothing. Adds about 0.08 s of delay while shifted                                                                                                    |
 | `bsc.audio.clear()`                         | `audio`          | Remove your filters and shift                                                                                                                                                                                                                                      |

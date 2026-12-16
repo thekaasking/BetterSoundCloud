@@ -91,6 +91,29 @@ export type PluginApi = {
   readonly hash: { md5(text: string): string; sha256(text: string): string }
 
   /**
+   * Hide things on SoundCloud's pages and let the listener search its lists. Needs the
+   * `pageFilter` permission. The app does it with CSS; the plugin only says what.
+   *
+   * When this plugin stops, its rules are removed for it.
+   */
+  readonly pageFilter: {
+    /**
+     * Replace this plugin's rules; null removes them. `reposts`, `playlists`, `artists`
+     * (profile links or names) and `words` (matched in titles) hide from the feed. `find`
+     * gives playlists and likes a search box, opened with the Search shortcut.
+     */
+    set(
+      filter: {
+        reposts?: boolean
+        playlists?: boolean
+        artists?: string[]
+        words?: string[]
+        find?: boolean
+      } | null
+    ): Promise<void>
+  }
+
+  /**
    * Shape how SoundCloud sounds. Needs the `audio` permission.
    *
    * A plugin describes filters, or a key shift; the app's audio engine applies them to

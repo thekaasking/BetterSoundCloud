@@ -48,3 +48,10 @@ export const PLAYER_BAR = {
   /** The class the like button carries once the track is liked. */
   likedClass: 'sc-button-selected'
 } as const
+
+/** The lists main can ask about while it loads all of one for a search (shared/page-filter.ts). */
+export const LISTS = {
+  playlistRow: '.trackList__item',
+  likesRow: '.soundList__item',
+  playlistTotal: '.genericTrackCount__title'
+} as const

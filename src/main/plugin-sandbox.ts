@@ -212,6 +212,14 @@ export async function runPlugin(start: PluginStart, bridge: Bridge): Promise<Run
       sha256: (text: string) => createHash('sha256').update(String(text), 'utf8').digest('hex')
     }),
 
+    pageFilter: Object.freeze({
+      set: async (filter: unknown) => {
+        requirePermission('pageFilter', 'bsc.pageFilter.set')
+        // Main shapes and checks it (readPageFilter).
+        await bridge.call('pageFilter.set', [filter])
+      }
+    }),
+
     audio: Object.freeze({
       set: async (filters: AudioFilter[]) => {
         requirePermission('audio', 'bsc.audio.set')

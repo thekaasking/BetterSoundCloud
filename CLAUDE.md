@@ -163,6 +163,8 @@ docs/           TODO.md (the backlog), DESIGN.md (design system), PRODUCT.md, CU
 | `main/visualizer.ts`               | The Visualizer: the look a plugin asked for in each place, which places are on screen, and so whether the engine listens (§22); the strip's view is in window.ts   |
 | `main/discord-ipc.ts`              | Our own small client for the Discord app's local pipe (no Electron, tested against a real pipe)                                                                    |
 | `main/now-playing.ts`              | The one copy of "what is playing": `getNowPlaying`, `setNowPlaying`, `onNowPlayingChange`                                                                          |
+| `main/page-filter.ts`              | What `pageFilter` plugins ask to hide, combined (§24)                                                                                                              |
+| `main/list-search.ts`              | The page's filter sheet and the list search box's run: loading all of a list, then filtering it (§24)                                                              |
 | `main/session.ts`                  | `hardenSession`, permission allowlist, `routeNewWindowsToBrowser`, `isInternalUrl`, `openInBrowser`                                                                |
 | `main/settings-store.ts`           | electron-store wrapper: `get`, `getAll`, `set`, `reset`. Lazy — built on first use                                                                                 |
 | `main/content-css.ts`              | `buildContentCss()`: the one stylesheet injected into SoundCloud's page (pure, tested)                                                                             |
@@ -208,6 +210,7 @@ docs/           TODO.md (the backlog), DESIGN.md (design system), PRODUCT.md, CU
 | `shared/focus-cycle.ts`     | `focusCycle()`, `nextFocusArea()`: the order F6 moves through                                                                                                                        |
 | `shared/shortcuts.ts`       | Keys: `keyName()`, `pressToKeys()`, `normalizeKeys()`, `parseKeys()`, `matchesKeys()`, `refusal()`, `heldBy()`, `keyLabels()`, `ShortcutStatus`, `nextZoom()`                        |
 | `shared/playback.ts`        | Linux's half of playback control, pure: `mprisNameFor()`, `ourSinkInputs()`, `nextVolume()`                                                                                          |
+| `shared/page-filter.ts`     | `PageFilter`, `readPageFilter()`, `listPage()`, `hideCss()`, `searchCss()`, `loadingCss()`, `readListReport()` (§24)                                                                 |
 | `shared/presence.ts`        | `Activity`, `buildActivity()` (the Discord card), `sameActivity()`, `PRESENCE_LOGO`                                                                                                  |
 | `shared/lyrics.ts`          | `LyricsState`, `parseLrc()`, `currentLineIndex()`, `playbackPosition()`, `lyricsQueries()`, `bestMatch()`                                                                            |
 | `shared/lyric-clock.ts`     | `lyricClock()`: which lyric line is being sung, one timer per line, for the pane and the showcase                                                                                    |
@@ -1627,3 +1630,33 @@ Rules that hold this together:
   the page and the panels beside it, not from Settings, the welcome, the showcase or the
   right-click menu, where they would reach behind what the user is looking at. An action answering
   false leaves the key to the view.
+
+---
+
+## 24. Page filter and list search
+
+```
+plugin --bsc.pageFilter.set({ reposts, playlists, artists, words, find })--> plugins.ts:
+  readPageFilter --> main/page-filter.ts (combined) --> main/list-search.ts
+  --> hideCss / searchCss for the page showing --> setContentFilterCss (its own sheet, and /n/)
+Search shortcut on a playlist or likes --> openFind (renderer/find) --CH.findQuery--> list-search
+  --CH.listProbe--> content preload: scroll, count rows --CH.listReport--> list-search
+```
+
+Rules that hold this together:
+
+- **The plugin sends data, the app writes the CSS.** No selector or code of a plugin's ever
+  reaches the page; every typed string is escaped. Nothing is written into SoundCloud's DOM.
+- **Hiding is for the feed, search for playlists and likes** (`listPage`): the reposts rule would
+  empty a profile's reposts page.
+- **A long list is loaded before it is searched.** SoundCloud draws 15 rows of a playlist and
+  fetches more on reaching the end. With every row hidden, scrolling there once or twice brings
+  them all (150 of 150, measured 2026-12-16). Main asks the preload to scroll and count, at most
+  `PROBE_LIMIT` times, only after a search was typed; the preload does nothing unasked. It stops
+  at the playlist's own track count, or after about 8 s with nothing new (3 s was too short).
+- **The baseline freeze (docs/TODO.md, Milestone 1) is not breached by an observer**, but this is
+  new code in the content preload: a command it answers, listed here so it is retested with it.
+- The search box reuses `shortcuts.searchSettings`; Settings still hears that key itself.
+- Safe mode applies no hiding and opens no search box.
+- Not yet seen signed in: the feed, `/you/likes` (which may draw a grid these rules miss) and
+  pages drawn in the `/n/` frame, where the search cannot count rows.
