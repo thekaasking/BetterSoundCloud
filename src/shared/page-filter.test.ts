@@ -84,6 +84,8 @@ describe('the stylesheets', () => {
     expect(searchCss('  ', 'playlist')).toBe('')
     expect(searchCss('one', 'feed')).toBe('')
     expect(loadingCss('feed')).toBe('')
+    // Without it a tall window has nothing to scroll, and nothing more loads.
+    expect(loadingCss('playlist')).toContain('padding-bottom: 100vh')
   })
 })
 

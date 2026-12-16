@@ -18,8 +18,10 @@
     }
     if (!query.trim()) return 'Title or artist. Esc closes.'
     if (!found.rows) return 'No tracks found on this page.'
-    const all = found.total > found.rows ? ` (of ${found.total})` : ''
-    return `${found.shown} of ${found.rows} match${all}`
+    if (found.total > found.rows) {
+      return `${found.shown} match. Only ${found.rows} of ${found.total} loaded.`
+    }
+    return `${found.shown} of ${found.rows} match`
   })
 
   onMount(() => {

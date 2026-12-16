@@ -137,11 +137,15 @@ export function searchCss(query: string, page: ListPage | null): string {
 /**
  * Every row hidden, while the rest of a list is being loaded: with the rows out of the way, one
  * scroll to the bottom makes SoundCloud fetch them all (measured 2026-12-16, 150 of 150).
+ *
+ * The space under the page is what makes there be a scroll: in a tall window the hidden rows left
+ * the page shorter than the window, scrolling did nothing, and a list of 234 stayed at its first
+ * 30 (measured 2026-12-16 at 1587 px; with the space, 234 of 234).
  */
 export function loadingCss(page: ListPage | null): string {
-  if (page === 'playlist') return `.trackList__item:nth-child(n+2)${HIDE}`
-  if (page === 'likes') return `.soundList__item:nth-child(n+2)${HIDE}`
-  return ''
+  if (page !== 'playlist' && page !== 'likes') return ''
+  const row = page === 'playlist' ? '.trackList__item' : '.soundList__item'
+  return `${row}:nth-child(n+2)${HIDE}\nbody { padding-bottom: 100vh !important; }`
 }
 
 /** A string safe between double quotes in a stylesheet. */

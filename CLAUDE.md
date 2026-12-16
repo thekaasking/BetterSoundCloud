@@ -1651,7 +1651,8 @@ Rules that hold this together:
   empty a profile's reposts page.
 - **A long list is loaded before it is searched.** SoundCloud draws 15 rows of a playlist and
   fetches more on reaching the end. With every row hidden, scrolling there once or twice brings
-  them all (150 of 150, measured 2026-12-16). Main asks the preload to scroll and count, at most
+  them all (150 of 150, measured 2026-12-16). `loadingCss` also pads the page by a window's height:
+  in a tall window the hidden rows left nothing to scroll, and 234 tracks stayed at 30. Main asks the preload to scroll and count, at most
   `PROBE_LIMIT` times, only after a search was typed; the preload does nothing unasked. It stops
   at the playlist's own track count, or after about 8 s with nothing new (3 s was too short).
 - **The baseline freeze (docs/TODO.md, Milestone 1) is not breached by an observer**, but this is
